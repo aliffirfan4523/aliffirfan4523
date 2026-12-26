@@ -5,6 +5,7 @@ import os
 from lxml import etree
 import time
 import hashlib
+import base64
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -325,7 +326,24 @@ def stars_counter(data):
     return total_stars
 
 
-def svg_overwrite(filename, age_data, commit_data, star_data, repo_data, contrib_data, follower_data, loc_data):
+def avatar_getter(username):
+    """
+    Returns the current GitHub profile picture as a data URI, or None if it can't be fetched
+    (the SVG then keeps the picture it already has)
+    """
+    try:
+        response = requests.get(f'https://github.com/{username}.png?size=460', timeout=20)
+        response.raise_for_status()
+        content_type = response.headers.get('Content-Type', '').split(';')[0]
+        if not content_type.startswith('image/'):
+            return None
+        return f"data:{content_type};base64,{base64.b64encode(response.content).decode('ascii')}"
+    except requests.RequestException as error:
+        print('Could not fetch the profile picture:', error)
+        return None
+
+
+def svg_overwrite(filename, age_data, commit_data, star_data, repo_data, contrib_data, follower_data, loc_data, avatar_data=None):
     """
     Parse SVG files and update elements with my age, commits, stars, repositories, and lines written
     """
@@ -339,6 +357,9 @@ def svg_overwrite(filename, age_data, commit_data, star_data, repo_data, contrib
     justify_format(root, 'loc_data', loc_data[2], 9)
     justify_format(root, 'loc_add', loc_data[0])
     justify_format(root, 'loc_del', loc_data[1], 7)
+    avatar = root.find(".//*[@id='avatar']")
+    if avatar is not None and avatar_data:
+        avatar.set('href', avatar_data)
     tree.write(filename, encoding='utf-8', xml_declaration=True)
 
 
@@ -467,10 +488,12 @@ if __name__ == '__main__':
     follower_data, follower_time = perf_counter(follower_getter, USER_NAME)
 
 
+    avatar_data = avatar_getter(USER_NAME)
+
     for index in range(len(total_loc)-1): total_loc[index] = '{:,}'.format(total_loc[index]) # format added, deleted, and total LOC
 
-    svg_overwrite('dark.svg', age_data, commit_data, star_data, repo_data, contrib_data, follower_data, total_loc[:-1])
-    svg_overwrite('light.svg', age_data, commit_data, star_data, repo_data, contrib_data, follower_data, total_loc[:-1])
+    svg_overwrite('dark.svg', age_data, commit_data, star_data, repo_data, contrib_data, follower_data, total_loc[:-1], avatar_data)
+    svg_overwrite('light.svg', age_data, commit_data, star_data, repo_data, contrib_data, follower_data, total_loc[:-1], avatar_data)
 
     # move cursor to override 'Calculation times:' with 'Total function time:' and the total function time, then move cursor back
     print('\033[F\033[F\033[F\033[F\033[F\033[F\033[F\033[F',
