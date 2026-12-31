@@ -23,9 +23,9 @@ text { font-family: 'Bricolage', 'Segoe UI', Helvetica, Arial, sans-serif; font-
 <text class="role" x="340" y="134">Software and AI engineer</text>
 <text class="role" x="340" y="163">Kuala Lumpur, Malaysia</text>
 <rect x="340" y="194" width="462" height="1.500" fill="#343a60"/>
-<text class="num" x="340" y="238" id="commit_data">520</text>
+<text class="num" x="340" y="238" id="commit_data">521</text>
 <text class="lab" x="340" y="262">commits</text>
-<text class="num" x="470" y="238" id="loc_data">574,630</text>
+<text class="num" x="470" y="238" id="loc_data">573,853</text>
 <text class="lab" x="470" y="262">lines of code</text>
 <text class="num" x="660" y="238" id="contrib_data">14</text>
 <text class="lab" x="660" y="262">repositories</text>
